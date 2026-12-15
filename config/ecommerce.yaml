@@ -1,0 +1,39 @@
+# Online store scenario for multi-touch attribution.
+#
+# Every number here drives the synthetic data and the budget plan.
+# Change a value and re-run `python run.py` to see how the results move.
+
+title: Online Store
+goal: Purchase               # what counts as a conversion in this story
+conversion_rate: 0.06        # share of shoppers who end up buying (6%)
+max_touches: 10              # most ads one shopper can see (1..max_touches)
+start: "2026-11-01"          # campaign window
+end: "2026-12-31"
+mean_days_between_touches: 2 # average gap between two ads seen by the same shopper
+budget: 20000                # total ad budget in $
+time_decay_half_life_days: 7 # time-decay model: an ad 7 days before purchase gets half the weight
+
+# closer:       how likely this channel is the LAST ad before a purchase (weights, any scale)
+# middle:       how often it appears earlier in a journey (weights, any scale)
+# budget_share: share of today's budget (must add up to 1.0)
+channels:
+  - name: Influencers
+    closer: 0.15
+    middle: 30
+    budget_share: 0.30
+  - name: Google Shopping
+    closer: 0.35
+    middle: 20
+    budget_share: 0.20
+  - name: Retargeting Ads
+    closer: 0.30
+    middle: 15
+    budget_share: 0.20
+  - name: Email
+    closer: 0.15
+    middle: 15
+    budget_share: 0.10
+  - name: TikTok Ads
+    closer: 0.05
+    middle: 20
+    budget_share: 0.20

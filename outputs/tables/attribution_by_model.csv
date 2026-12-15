@@ -1,0 +1,26 @@
+attribution_model,channel,attribution_percent
+first_touch,Influencers,0.2829632606584279
+first_touch,Google Shopping,0.21440771626645233
+first_touch,Retargeting Ads,0.16480793060718713
+first_touch,Email,0.15134465320338927
+first_touch,TikTok Ads,0.18647643926454335
+last_touch,Influencers,0.1497036069526776
+last_touch,Google Shopping,0.35111691617267826
+last_touch,Retargeting Ads,0.30081382497739373
+last_touch,Email,0.14555075521618271
+last_touch,TikTok Ads,0.05281489668106768
+linear,Influencers,0.2553589835188348
+linear,Google Shopping,0.24326782969905647
+linear,Retargeting Ads,0.1942868120377414
+linear,Email,0.150646078898867
+linear,TikTok Ads,0.1564402958455003
+time_decay,Influencers,0.24368338748959284
+time_decay,Google Shopping,0.25511754169699763
+time_decay,Retargeting Ads,0.20614566715922994
+time_decay,Email,0.14989235208559035
+time_decay,TikTok Ads,0.1451610515685892
+markov_chain,Influencers,0.22247751296422133
+markov_chain,Google Shopping,0.22940208344272972
+markov_chain,Retargeting Ads,0.20281506113360975
+markov_chain,Email,0.17049188028423726
+markov_chain,TikTok Ads,0.17481346217520194

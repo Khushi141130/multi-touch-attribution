@@ -1,0 +1,135 @@
+# CI/CD pipeline for the multi-touch attribution project.
+#
+# Runs on every push and pull request (and by hand from the Actions tab):
+#   1. lint      code style and correctness (ruff), syntax check of the Databricks notebook
+#   2. test      the pytest suite on Python 3.10, 3.11 and 3.12
+#   3. analysis  a 100,000-shopper run, the results summary on the run page,
+#                a smoke test of the dashboard server, and the charts/tables as a download
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      users:
+        description: "Simulated shoppers for the analysis run"
+        default: "100000"
+      budget:
+        description: "Total budget in $ (blank = from config)"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install ruff
+        run: pip install "ruff>=0.6"
+      - name: Check code (ruff)
+        run: ruff check . --output-format github
+      - name: Check formatting (ruff format)
+        run: ruff format --check .
+      - name: Syntax-check every Python file, including the Databricks notebook
+        run: python -m py_compile run.py serve.py src/mta/*.py tests/*.py databricks/*.py
+
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python -m pytest -q --junitxml=test-results.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-py${{ matrix.python-version }}
+          path: test-results.xml
+
+  analysis:
+    name: Analysis run and dashboard check
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    env:
+      USERS: ${{ github.event.inputs.users || '100000' }}
+      BUDGET: ${{ github.event.inputs.budget || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run the attribution pipeline
+        run: |
+          args=(--users "$USERS" --seed 42 --out ci-outputs)
+          if [ -n "$BUDGET" ]; then args+=(--budget "$BUDGET"); fi
+          python run.py "${args[@]}"
+      - name: Check the outputs
+        run: |
+          for f in summary.md run_info.json tables/budget_plan.csv tables/attribution_by_model.csv \
+                   charts/1_attribution_by_model.png charts/3_budget_plan.png; do
+            test -s "ci-outputs/$f" || { echo "::error::missing output $f"; exit 1; }
+          done
+          python - <<'EOF'
+          import json, pandas as pd
+          info = json.load(open("ci-outputs/run_info.json"))
+          plan = pd.read_csv("ci-outputs/tables/budget_plan.csv")
+          attr = pd.read_csv("ci-outputs/tables/attribution_by_model.csv")
+          assert abs(plan["proposed_spend"].sum() - info["budget"]) < 1, "proposed budget does not add up"
+          sums = attr.groupby("attribution_model")["attribution_percent"].sum()
+          assert ((sums - 1).abs() < 1e-6).all(), f"model credit does not sum to 100%: {sums.to_dict()}"
+          assert abs(info["markov_conversion_probability"] - info["conversion_rate"]) < 1e-9, "Markov chain does not match observed rate"
+          print("Outputs are consistent.")
+          EOF
+      - name: Show results on the run page
+        run: cat ci-outputs/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke-test the dashboard server
+        run: |
+          python serve.py --port 8765 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8765/health > /dev/null && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8765/health | grep -q ok
+          curl -sf http://127.0.0.1:8765/ | grep -q "Budget plan"
+          curl -sf -o /dev/null http://127.0.0.1:8765/charts/3_budget_plan.png
+          curl -sf "http://127.0.0.1:8765/run?users=10" | grep -q "users must be between"
+          echo "Dashboard server OK"
+          kill %1 || true
+      - name: Show server log on failure
+        if: failure()
+        run: cat server.log || true
+      - name: Upload charts, tables and summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: attribution-results
+          path: ci-outputs/
+          retention-days: 30

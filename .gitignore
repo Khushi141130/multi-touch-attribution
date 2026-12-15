@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/data/
+.DS_Store
+ci-outputs/
+test-results.xml
+server.log
+.ruff_cache/

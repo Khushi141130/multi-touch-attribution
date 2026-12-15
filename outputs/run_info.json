@@ -1,0 +1,20 @@
+{
+  "title": "Online Store",
+  "goal": "Purchase",
+  "users": 500000,
+  "touches": 2750393,
+  "conversions": 29859,
+  "conversion_rate": 0.059718,
+  "markov_conversion_probability": 0.05971799999999999,
+  "budget": 20000.0,
+  "seed": 42,
+  "start": "2026-11-01",
+  "end": "2026-12-31",
+  "channels": [
+    "Influencers",
+    "Google Shopping",
+    "Retargeting Ads",
+    "Email",
+    "TikTok Ads"
+  ]
+}

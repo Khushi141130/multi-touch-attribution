@@ -1,0 +1,13 @@
+# Code style and correctness checks (run: .venv/bin/ruff check .)
+target-version = "py310"
+line-length = 130
+extend-exclude = ["databricks"]   # Databricks notebook uses spark/dbutils/display globals
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[lint.per-file-ignores]
+"src/mta/dashboard.py" = ["E501"]   # long lines are HTML inside the page template
+
+[format]
+line-ending = "lf"

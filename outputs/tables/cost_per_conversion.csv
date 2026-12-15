@@ -1,0 +1,26 @@
+attribution_model,channel,current_spend,conversions_attributed,cost_per_conversion
+first_touch,Influencers,6000.0,8449,0.71
+first_touch,Google Shopping,4000.0,6402,0.62
+first_touch,Retargeting Ads,4000.0,4921,0.81
+first_touch,Email,2000.0,4519,0.44
+first_touch,TikTok Ads,4000.0,5568,0.72
+last_touch,Influencers,6000.0,4470,1.34
+last_touch,Google Shopping,4000.0,10484,0.38
+last_touch,Retargeting Ads,4000.0,8982,0.45
+last_touch,Email,2000.0,4346,0.46
+last_touch,TikTok Ads,4000.0,1577,2.54
+linear,Influencers,6000.0,7625,0.79
+linear,Google Shopping,4000.0,7264,0.55
+linear,Retargeting Ads,4000.0,5801,0.69
+linear,Email,2000.0,4498,0.44
+linear,TikTok Ads,4000.0,4671,0.86
+time_decay,Influencers,6000.0,7276,0.82
+time_decay,Google Shopping,4000.0,7618,0.53
+time_decay,Retargeting Ads,4000.0,6155,0.65
+time_decay,Email,2000.0,4476,0.45
+time_decay,TikTok Ads,4000.0,4334,0.92
+markov_chain,Influencers,6000.0,6643,0.9
+markov_chain,Google Shopping,4000.0,6850,0.58
+markov_chain,Retargeting Ads,4000.0,6056,0.66
+markov_chain,Email,2000.0,5091,0.39
+markov_chain,TikTok Ads,4000.0,5220,0.77
