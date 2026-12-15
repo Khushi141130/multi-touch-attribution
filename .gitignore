@@ -8,3 +8,13 @@ ci-outputs/
 test-results.xml
 server.log
 .ruff_cache/
+
+.venv/
+venv/
+__pycache__/
+.env
+.env.*
+.DS_Store
+*.pyc
+.databrickscfg
+.claude/
